@@ -1,4 +1,4 @@
-import { Component, DestroyRef, effect, inject, input, output, signal } from "@angular/core";
+import { Component, DestroyRef, effect, ElementRef, inject, input, output, signal, viewChild } from "@angular/core";
 import { FormsModule } from "@angular/forms";
 import { catchError, debounceTime, distinctUntilChanged, finalize, of, Subject, switchMap } from "rxjs";
 import { Item } from "../../documents/model/item.model";
@@ -15,6 +15,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 export class ItemAutocompleteComponent {
   private readonly itemApi = inject(ItemApiService);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly itemInput = viewChild<ElementRef<HTMLInputElement>>('itemInput');
 
   readonly value = input<Item | undefined>();
   readonly itemSelected = output<Item>();
@@ -127,4 +128,9 @@ export class ItemAutocompleteComponent {
   hideDropdown() {
     setTimeout(() => this.opened.set(false), 200);
   }
+
+  focus() {
+    this.itemInput()?.nativeElement.focus();
+  }
+
 }

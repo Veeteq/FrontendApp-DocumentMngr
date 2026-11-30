@@ -1,4 +1,4 @@
-import { Component, inject, input, OnInit, output } from "@angular/core";
+import { Component, inject, input, output, viewChild } from "@angular/core";
 import { DocumentItemDraft } from "../../model/document-item-draft.model";
 import { ItemType } from "../../model/item-type.model";
 import { FormsModule } from "@angular/forms";
@@ -20,6 +20,7 @@ import { NumberFormatService } from "../../../../core/locale/number-format.servi
 })
 export class DocumentItemEditor {
   private readonly numberFormatService = inject(NumberFormatService);
+  private readonly itemAutocomplete = viewChild(ItemAutocompleteComponent);
 
   readonly item = input.required<DocumentItemDraft>();
   readonly itemTypes = input.required<ItemType[]>();
@@ -39,4 +40,9 @@ export class DocumentItemEditor {
   get totalClass(): string {
     return this.numberFormatService.getTotalClass(this.total);
   }
+
+  focusItem() {
+    this.itemAutocomplete()?.focus();
+  }
+
 }
