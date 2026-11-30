@@ -1,4 +1,4 @@
-import { Component, computed, input, output } from '@angular/core';
+import { Component, computed, input, output, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { AccountAutocompleteComponent } from '../../../autocomplete/account/account-autocomplete';
 import { CounterpartyAutocompleteComponent } from '../../../autocomplete/counterparty/counterparty-autocomplete';
@@ -20,6 +20,8 @@ import { DocumentType } from '../../model/document-type.model';
   styleUrl: './header.css',
 })
 export class Header {
+  private readonly documentNameAutocomplete = viewChild(DocumentNameAutocompleteComponent);
+
   readonly draft = input.required<DocumentDraft>();
   readonly validationErrors = input<string[]>([]);
   readonly draftChange = output<Partial<DocumentDraft>>();
@@ -91,4 +93,9 @@ export class Header {
   hasValidationError(message: string): boolean {
     return this.validationErrors().includes(message);
   }
+
+  focusDocumentName(): void {
+    this.documentNameAutocomplete()?.focus();
+  }
+
 }

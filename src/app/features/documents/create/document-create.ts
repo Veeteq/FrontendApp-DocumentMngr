@@ -1,9 +1,8 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { AfterViewInit, Component, inject, OnInit, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { Router } from '@angular/router';
 import { finalize } from 'rxjs';
 import { getApplicationErrorMessage } from '../../../core/auth/http-error.interceptor';
-import { NumberFormatService } from '../../../core/locale/number-format.service';
 import { ToastService } from '../../common/toast/toast.service';
 import { DocumentItemEditor } from '../common/document-item-editor/document-item-editor';
 import { DocumentsByDate } from '../common/documents-by-date/documents-by-date';
@@ -12,7 +11,6 @@ import { OtherProperties } from '../common/other-properties/other-properties';
 import { DocumentDraft } from '../model/document-draft.model';
 import { DocumentItemDraft } from '../model/document-item-draft.model';
 import { ItemType } from '../model/item-type.model';
-import { Item } from '../model/item.model';
 import { DocumentApiService } from '../service/document-api.service';
 import { DocumentRepositoryService } from '../service/document-repository.service';
 import { DocumentRequestMapperService } from '../service/document-request-mapper.service';
@@ -22,7 +20,6 @@ import { extractDocumentId } from '../service/document.utils';
 @Component({
   selector: 'app-document-create',
   imports: [
-    RouterLink,
     FormsModule,
     DocumentsByDate,
     DocumentItemEditor,
@@ -32,14 +29,14 @@ import { extractDocumentId } from '../service/document.utils';
   templateUrl: './document-create.html',
   styleUrl: './document-create.css',
 })
-export class DocumentCreate implements OnInit {
+export class DocumentCreate implements OnInit, AfterViewInit {
   private readonly repository = inject(DocumentRepositoryService);
   private readonly documentApi = inject(DocumentApiService);
-  private readonly numberFormatService = inject(NumberFormatService);
   private readonly toastService = inject(ToastService);
   private readonly router = inject(Router);
   private readonly documentValidationService = inject(DocumentValidationService);
   private readonly documentRequestMapper = inject(DocumentRequestMapperService);
+  private readonly header = viewChild(Header);
 
   // Temporary reference data
   readonly itemTypes = Object.values(ItemType);
@@ -54,22 +51,12 @@ export class DocumentCreate implements OnInit {
     this.initDocumentItem();
   }
 
-  updateDraft(patch: Partial<DocumentDraft>) {
+  ngAfterViewInit(): void {
+    queueMicrotask(() => this.header()?.focusDocumentName());
+  }
+
+  updateDocumentDraft(patch: Partial<DocumentDraft>) {
     this.repository.updateDraft(patch);
-  }
-
-  onCommentChanged(comment: string) {
-    this.updateDocumentItem({
-      itemComment: comment,
-    });
-  }
-
-    onDocumentDateChange(documentDate: string) {
-    console.log("documentDate: " + documentDate);
-  }
-
-  onItemSelected(item: Item): void {
-    this.updateDocumentItem({ item });
   }
 
   updateDocumentItem(patch: Partial<DocumentItemDraft>) {
@@ -87,16 +74,6 @@ export class DocumentCreate implements OnInit {
         },
       ],
     });
-  }
-
-  getItemTotal(): number  {
-    const item = this.draft()?.documentItems[0];
-    if (!item) return 0;
-    return this.numberFormatService.calculateDocumentItemTotal(item.itemQuantity, item.itemPrice, item.itemType);
-  }
-
-  formatAmount(value: number | null | undefined, fractionDigits: number): string {
-    return this.numberFormatService.format(value, fractionDigits);
   }
 
   submit() {
@@ -164,8 +141,10 @@ export class DocumentCreate implements OnInit {
     this.initDocumentItem();
   }
 
-  hasValidationError(message: string): boolean {
-    return this.validationErrors().includes(message);
+  cancel() {
+    this.validationErrors.set([]);
+    this.repository.initDocument({});
+    this.router.navigate(['/documents/list']);
   }
 
   private initDocumentItem() {

@@ -78,7 +78,6 @@ export class CounterpartyAutocompleteComponent {
         this.highlightedIndex.set(items.length > 0 ? 0 : -1);
         const searchable = this.searchText().trim().length >= 3;
         this.opened.set(searchable);
-        console.log('opened: ' + this.opened());
       });
   }
 

@@ -1,4 +1,4 @@
-import { Component, DestroyRef, effect, inject, input, output, signal } from "@angular/core";
+import { Component, DestroyRef, effect, ElementRef, inject, input, output, signal, viewChild } from "@angular/core";
 import { FormsModule } from "@angular/forms";
 import { catchError, debounceTime, distinctUntilChanged, finalize, of, Subject, switchMap } from "rxjs";
 
@@ -14,6 +14,7 @@ import { DocumentApiService } from "../../documents/service/document-api.service
 export class DocumentNameAutocompleteComponent {
   private readonly documentApi = inject(DocumentApiService);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly inputElement = viewChild<ElementRef<HTMLInputElement>>('inputElement');
 
   readonly value = input<string | null>();
   readonly nameSelected = output<string>();
@@ -72,7 +73,6 @@ export class DocumentNameAutocompleteComponent {
         this.highlightedIndex.set(items.length > 0 ? 0 : -1);
         const searchable = this.searchText().trim().length >= 3;
         this.opened.set(searchable);
-        console.log('opened: ' + this.opened());
       });
   }
 
@@ -125,5 +125,10 @@ export class DocumentNameAutocompleteComponent {
 
   hideDropdown() {
     setTimeout(() => this.opened.set(false), 200);
+  }
+
+  focus(): void {
+    this.inputElement()?.nativeElement.focus();
+
   }
 }
