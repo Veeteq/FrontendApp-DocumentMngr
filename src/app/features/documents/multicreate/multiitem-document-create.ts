@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, inject, OnInit, signal, viewChild } from "@angular/core";
+import { AfterViewInit, Component, effect, inject, OnInit, signal, viewChild } from "@angular/core";
 import { FormsModule } from "@angular/forms";
 import { Router } from "@angular/router";
 import { finalize } from "rxjs";
@@ -42,6 +42,7 @@ export class MultiItemDocumentCreate implements OnInit, AfterViewInit {
   private readonly documentRequestMapper = inject(DocumentRequestMapperService);
   private readonly router = inject(Router);
   private readonly header = viewChild(Header);
+  private readonly documentItemEditor = viewChild(DocumentItemEditor);
 
   readonly itemTypes = Object.values(ItemType);
   readonly draft = this.repository.draft;
@@ -51,6 +52,18 @@ export class MultiItemDocumentCreate implements OnInit, AfterViewInit {
   readonly validationErrors = signal<string[]>([]);
   readonly editingItemIndex = signal<number | null>(null);
   readonly creating = signal(false);
+  readonly focusDocumentItemRequested = signal(false);
+
+  constructor() {
+    effect(() => {
+      const documentItemEditor = this.documentItemEditor();
+      const focusRequested = this.focusDocumentItemRequested();
+      if (!documentItemEditor || !focusRequested) return;
+
+      this.focusDocumentItemRequested.set(false);
+      documentItemEditor.focusItem();
+    });
+  }
 
   ngOnInit(): void {
     const requested = this.repository.consumeDocumentDraft();
@@ -72,6 +85,7 @@ export class MultiItemDocumentCreate implements OnInit, AfterViewInit {
       itemPrice: 0,
       itemComment: '',
     });
+    this.focusDocumentItemRequested.set(true);
   }
 
   cancelDocumentItem(): void {
@@ -131,6 +145,7 @@ export class MultiItemDocumentCreate implements OnInit, AfterViewInit {
     this.documentItemDraft.set({
       ...documentItem,
     });
+    this.focusDocumentItemRequested.set(true);
   }
 
   updateDocumentItemDraft(patch: Partial<DocumentItemDraft>): void {

@@ -1,5 +1,6 @@
 <div class="relative">
   <input type="text" role="combobox" class="w-full border border-gray-300 rounded px-3 py-0.5" placeholder="Item name"
+  #itemInput
   aria-autocomplete="list" [aria-expanded]="opened()" aria-haspopup="listbox" aria-controls="item-list"
   [ngModel]="searchText()" 
   [ngModelOptions]="{ standalone: true }"
