@@ -153,9 +153,7 @@ export class MultiItemDocumentCreate implements OnInit, AfterViewInit {
     if (!document) return;
 
     if (this.documentItemDraft()) {
-      this.toastService.error(
-        'Add or cancel the currently edited item before creating the document',
-      );
+      this.toastService.error('Add or cancel the currently edited item before creating the document');
       return;
     }
 

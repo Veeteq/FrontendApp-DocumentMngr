@@ -11,7 +11,8 @@
         <app-header
           [draft]="currentDraft"
           [validationErrors]="validationErrors()"
-          (draftChange)="updateDocumentDraft($event)"></app-header>
+          (draftChange)="updateDraft($event)"
+          (documentDateChange)="onDocumentDateChange($event)"></app-header>
 
         <!-- Document Item Panel -->
         <div class="bg-white border border-gray-200 rounded-md shadow-sm p-2 mt-2">
@@ -20,40 +21,37 @@
             [item]="currentDraft.documentItems[0]"
             [itemTypes]="itemTypes"
             [validationErrors]="validationErrors()"
-            (itemChange)="updateDocumentItem($event)"
-            (submitItem)="submit()"/>
+            (itemChange)="updateDocumentItem($event)"/>
         </div>
 
         <app-other-properties
           [draft]="currentDraft"
           [validationErrors]="validationErrors()"
-          (draftChange)="updateDocumentDraft($event)" />
+          (draftChange)="updateDraft($event)" />
 
-        <!-- Actions Panel -->
+        <!  -- Action Panel -->
         <div class="bg-white border border-gray-200 rounded-md shadow-sm p-2 mt-2">
           <div class="flex gap-2">
             <button type="button"
-              class="rounded border border-gray-300 bg-white hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed px-4 py-1"
-              [disabled]="creating()"
-              (click)="resetForm()">Reset
+              class="px-4 py-1 border border-gray-300 rounded bg-white hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
+              [disabled]="creating()" (click)="resetForm()">
+              Reset
             </button>
 
             <button type="submit"
-              class="rounded bg-blue-600 text-white hover:bg-blue-700 disabled:bg-blue-300 disabled:cursor-not-allowed px-4 py-1"
-              [disabled]="creating()"> 
-              {{ creating() ? 'Creating...' : 'Create Simple' }}
+              class="px-6 py-1 rounded bg-blue-600 text-white hover:bg-blue-700 disabled:bg-blue-300 disabled:cursor-not-allowed"
+              [disabled]="creating()"> {{ creating() ? 'Creating...' : 'Create Simple' }}
             </button>
 
             <button type="button"
-              class="rounded border border-blue-300 bg-white text-blue-700 hover:bg-blue-50 px-4 py-1"
+              class="rounded border border-blue-300 bg-white px-4 py-1 text-blue-700 hover:bg-blue-50"
               [disabled]="creating()"
               (click)="convertToStandard()">Convert To Standard
             </button>
 
-            <button type="button"
-              class="rounded border border-gray-300 bg-white hover:bg-gray-50 px-4 py-1"
-              [disabled]="creating()"
-              (click)="cancel()">Cancel
+            <button type="button" routerLink="/documents/list"
+              class="px-4 py-1 border border-gray-300 rounded bg-white hover:bg-gray-50" [disabled]="creating()">
+              Cancel
             </button>
           </div>
         </div>
