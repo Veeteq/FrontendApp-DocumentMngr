@@ -23,11 +23,10 @@ export class Header {
   readonly draft = input.required<DocumentDraft>();
   readonly validationErrors = input<string[]>([]);
   readonly draftChange = output<Partial<DocumentDraft>>();
-  readonly documentDateChange = output<string>();
 
   readonly documentTypes = [
-    DocumentType.NOTE, 
-    DocumentType.BILL, 
+    DocumentType.NOTE,
+    DocumentType.BILL,
     DocumentType.INVOICE
   ];
 
@@ -65,7 +64,6 @@ export class Header {
       documentDate,
     };
     this.updateDraft(patch);
-    this.documentDateChange.emit(documentDate);
   }
 
   onDocumentNameChanged(documentName: string): void {
