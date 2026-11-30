@@ -2,92 +2,90 @@
   <!-- 12-column page definition START -->
   <div class="grid grid-cols-12 gap-3 items-start">
 
-  <!-- Left side: Document editor START-->
-  <div class="col-span-8">
+    <!-- Left side: Document editor START-->
+    <div class="col-span-8">
 
+      <form class="space-y-2 rounded-lg bg-white p-3 shadow" (ngSubmit)="submit()">
 
-  <form class="space-y-2 rounded-lg bg-white p-3 shadow" (ngSubmit)="submit()">
-
-    <!-- Document header panel -->
-    <app-header [draft]="currentDraft"
-      [validationErrors]="validationErrors()"
-      (draftChange)="updateDocumentDraft($event)"></app-header>
-
-    <!-- Document properties panel -->
-    <app-other-properties
-      [draft]="currentDraft"
-      [validationErrors]="validationErrors()"
-      (draftChange)="updateDocumentDraft($event)"> </app-other-properties>
-
-    <!-- Multi-item panel -->
-    <div class="mt-2 rounded-md border border-gray-200 bg-white p-2 shadow-sm">
-
-      <div class="mb-2 flex items-center justify-between">
-        <div class="flex items-center gap-3">
-          <h2 class="text-sm font-semibold text-gray-700 underline">Document Items</h2>
-          <span class="text-xs text-gray-500">Items: {{ currentDraft.documentItems.length }}</span>
-        </div>
-
-        @if (!documentItemDraft()) {
-          <button type="button" class="rounded bg-blue-600 px-3 py-1 text-xs font-medium text-white hover:bg-blue-700"          
-          (click)="initDocumentItem()">
-          + Add Item
-          </button>
-        }
-      </div>
-
-      <!-- Empty state -->
-      @if (currentDraft.documentItems.length === 0 && !documentItemDraft()) {
-        <div class="rounded border border-gray-200 bg-gray-50 px-3 py-5 text-center text-sm italic text-gray-500">No document items added.</div>
-      }
-
-      <!-- Accepted document items -->
-      @if (currentDraft.documentItems.length > 0) {
-
-        <app-document-item-list
-          [documentItems]="currentDraft.documentItems"
-          [documentCurrency]="currentDraft.currencyCode"
-          [editable]="true"
-          (editItem)="editDocumentItem($event)"
-          (deleteItem)="deleteDocumentItem($event)"/>       
-      }
-
-      <!-- Add Item editor -->
-      @if (documentItemDraft(); as item) {
-        <div class="rounded-md border border-green-400 bg-green-50/30 p-2">
+        <!-- Document header panel -->
+        <app-header [draft]="currentDraft"
+          [validationErrors]="validationErrors()"
+          (draftChange)="updateDocumentDraft($event)"></app-header>
+    
+        <!-- Document properties panel -->
+        <app-other-properties
+          [draft]="currentDraft"
+          [validationErrors]="validationErrors()"
+          (draftChange)="updateDocumentDraft($event)"> </app-other-properties>
+    
+        <!-- Multi-item panel -->
+        <div class="mt-2 rounded-md border border-gray-200 bg-white p-2 shadow-sm">
+    
           <div class="mb-2 flex items-center justify-between">
-            <h3 class="text-xs font-semibold text-gray-700">{{ editingItemIndex() == null ? 'Add Document Item' : 'Edit Document Item' }}</h3>
-            <span class="text-[11px] text-gray-400">  @if (editingItemIndex() == null) { New item } @else { Item #{{ editingItemIndex()! + 1 }} }</span>
+            <div class="flex items-center gap-3">
+              <h2 class="text-sm font-semibold text-gray-700 underline">Document Items</h2>
+              <span class="text-xs text-gray-500">Items: {{ currentDraft.documentItems.length }}</span>
+            </div>
+    
+            @if (!documentItemDraft()) {
+              <button type="button" class="rounded bg-blue-600 px-3 py-1 text-xs font-medium text-white hover:bg-blue-700"          
+              (click)="initDocumentItem()">
+              + Add Item
+              </button>
+            }
           </div>
-
-          <app-document-item-editor
-            [item]="item"
-            [itemTypes]="itemTypes"
-            [validationErrors]="itemValidationErrors()"
-            (itemChange)="updateDocumentItemDraft($event)"/>
-
-          <!-- Editor actions -->
-          <div class="mt-3 flex justify-end gap-2">
-            <button type="button" class="rounded border border-gray-300 bg-white px-3 py-1 text-xs hover:bg-gray-50" (click)="cancelDocumentItem()">Cancel</button>
-            <button type="button" class="rounded bg-blue-600 px-4 py-1 text-xs font-medium text-white hover:bg-blue-700" (click)="saveDocumentItem()">{{ editingItemIndex() == null ? 'Add Document Item' : 'Save changes' }}</button>
+    
+          <!-- Empty state -->
+          @if (currentDraft.documentItems.length === 0 && !documentItemDraft()) {
+            <div class="rounded border border-gray-200 bg-gray-50 px-3 py-5 text-center text-sm italic text-gray-500">No document items added.</div>
+          }
+    
+          <!-- Accepted document items -->
+          @if (currentDraft.documentItems.length > 0) {
+    
+            <app-document-item-list
+              [documentItems]="currentDraft.documentItems"
+              [documentCurrency]="currentDraft.currencyCode"
+              [editable]="true"
+              (editItem)="editDocumentItem($event)"
+              (deleteItem)="deleteDocumentItem($event)"/>       
+          }
+    
+          <!-- Add Item editor -->
+          @if (documentItemDraft(); as item) {
+            <div class="rounded-md border border-green-400 bg-green-50/30 p-2">
+              <div class="mb-2 flex items-center justify-between">
+                <h3 class="text-xs font-semibold text-gray-700">{{ editingItemIndex() == null ? 'Add Document Item' : 'Edit Document Item' }}</h3>
+                <span class="text-[11px] text-gray-400">  @if (editingItemIndex() == null) { New item } @else { Item #{{ editingItemIndex()! + 1 }} }</span>
+              </div>
+    
+              <app-document-item-editor
+                [item]="item"
+                [itemTypes]="itemTypes"
+                [validationErrors]="itemValidationErrors()"
+                (itemChange)="updateDocumentItemDraft($event)"/>
+    
+              <!-- Editor actions -->
+              <div class="mt-3 flex justify-end gap-2">
+                <button type="button" class="rounded border border-gray-300 bg-white px-3 py-1 text-xs hover:bg-gray-50" (click)="cancelDocumentItem()">Cancel</button>
+                <button type="button" class="rounded bg-blue-600 px-4 py-1 text-xs font-medium text-white hover:bg-blue-700" (click)="saveDocumentItem()">{{ editingItemIndex() == null ? 'Add Document Item' : 'Save changes' }}</button>
+              </div>
+            </div>
+          }
+        </div>
+    
+        <!-- Actions -->
+        <div class="mt-2 rounded-md border border-gray-200 bg-white p-2 shadow-sm">
+          <div class="flex gap-2">
+            <button type="button" class="rounded border border-gray-300 bg-white px-4 py-1 hover:bg-gray-50" [disabled]="creating()" (click)="resetForm()">Reset</button>
+            <button type="submit" class="rounded bg-blue-600 px-6 py-1 text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-blue-300" 
+            [disabled]="creating() || documentItemDraft() != null ||currentDraft.documentItems.length === 0">
+            {{ creating() ? 'Creating...' : 'Create Document' }}
+            </button>
+            <button type="button" class="rounded border border-gray-300 bg-white px-4 py-1 hover:bg-gray-50" [disabled]="creating()" (click)="cancel()">Cancel</button>
           </div>
         </div>
-      }
-    </div>
-
-    <!-- Actions -->
-    <div class="mt-2 rounded-md border border-gray-200 bg-white p-2 shadow-sm">
-      <div class="flex gap-2">
-        <button type="button" class="rounded border border-gray-300 bg-white px-4 py-1 hover:bg-gray-50" [disabled]="creating()" (click)="resetForm()">Reset</button>
-        <button type="submit" class="rounded bg-blue-600 px-6 py-1 text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-blue-300" 
-        [disabled]="creating() || documentItemDraft() != null ||currentDraft.documentItems.length === 0">
-        {{ creating() ? 'Creating...' : 'Create Document' }}
-        </button>
-        <button type="button" class="rounded border border-gray-300 bg-white px-4 py-1 hover:bg-gray-50" [disabled]="creating()" (click)="cancel()">Cancel</button>
-      </div>
-    </div>
-  </form>
-
+      </form>
     </div> <!-- Left side: Document editor END-->
 
     <!-- Right: Documents for selected date START -->
