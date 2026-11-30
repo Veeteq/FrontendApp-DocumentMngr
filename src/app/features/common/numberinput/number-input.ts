@@ -1,4 +1,4 @@
-import { Component, effect, inject, input, model, signal } from "@angular/core";
+import { Component, effect, ElementRef, inject, input, model, signal, viewChild } from "@angular/core";
 import { NumberFormatService } from "../../../core/locale/number-format.service";
 
 @Component({
@@ -9,6 +9,7 @@ import { NumberFormatService } from "../../../core/locale/number-format.service"
 })
 export class NumberInputComponent {
   private readonly numberFormatService = inject(NumberFormatService);
+  private readonly numberInput = viewChild<ElementRef<HTMLInputElement>>('numberInput');
 
   readonly value = model<number | null>(null);
   readonly fractionDigits = input(2);
@@ -23,7 +24,7 @@ export class NumberInputComponent {
   readonly inputId = input<string | undefined>(undefined);
   readonly inputName = input<string | undefined>(undefined);
   readonly ariaLabel = input<string | undefined>(undefined);
-  
+
   readonly invalid = signal(false);
   readonly focused = signal(false);
   readonly displayValue = signal('');
@@ -44,7 +45,13 @@ export class NumberInputComponent {
   onFocus(): void {
     this.focused.set(true);
     this.invalid.set(false);
-    this.displayValue.set(this.numberFormatService.formatForEditing(this.value(), this.fractionDigits()));
+    const editingValue = this.numberFormatService.formatForEditing(this.value(), this.fractionDigits());
+    this.displayValue.set(editingValue);
+
+    const input = this.numberInput()?.nativeElement;
+    if (!input) return;
+    input.value = editingValue;
+    input.select();
   }
 
   onInput(event: Event): void {

@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, signal } from "@angular/core";
+import { AfterViewInit, Component, inject, OnInit, signal, viewChild } from "@angular/core";
 import { FormsModule } from "@angular/forms";
 import { Router } from "@angular/router";
 import { finalize } from "rxjs";
@@ -33,7 +33,7 @@ import { extractDocumentId } from "../service/document.utils";
   templateUrl: './multiitem-document-create.html',
   styleUrl: './multiitem-document-create.css',
 })
-export class MultiItemDocumentCreate implements OnInit {
+export class MultiItemDocumentCreate implements OnInit, AfterViewInit {
   private readonly repository = inject(DocumentRepositoryService);
   private readonly numberFormatService = inject(NumberFormatService);
   private readonly documentApi = inject(DocumentApiService);
@@ -41,6 +41,7 @@ export class MultiItemDocumentCreate implements OnInit {
   private readonly documentValidationService = inject(DocumentValidationService);
   private readonly documentRequestMapper = inject(DocumentRequestMapperService);
   private readonly router = inject(Router);
+  private readonly header = viewChild(Header);
 
   readonly itemTypes = Object.values(ItemType);
   readonly draft = this.repository.draft;
@@ -56,6 +57,10 @@ export class MultiItemDocumentCreate implements OnInit {
     if (requested && this.repository.draft()) return; //DO NOT init document if document is converted from simple to standard
 
     this.repository.initDocument({});
+  }
+
+  ngAfterViewInit(): void {
+    queueMicrotask(() => this.header()?.focusDocumentName());
   }
 
   initDocumentItem(): void {

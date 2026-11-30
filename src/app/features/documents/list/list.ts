@@ -2,7 +2,6 @@ import { Component, inject, OnInit, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
 import { getApplicationErrorMessage } from '../../../core/auth/http-error.interceptor';
-import { ApplicationError } from '../../../core/model/application-error.model';
 import { ToastService } from '../../common/toast/toast.service';
 import { Document } from '../model/document.model';
 import { PagedResponse } from '../model/paged-response.model';
@@ -34,9 +33,9 @@ export class List implements OnInit {
   ngOnInit(): void {
     this.loadDocuments();
   }
-  
+
   loadDocuments() {
-    this.loading.set(true);    
+    this.loading.set(true);
     this.error.set(null);
 
     this.api.getDocuments(this.page(), this.pageSize, this.orderBy(), this.orderDirection())
@@ -47,7 +46,7 @@ export class List implements OnInit {
       next: (response) => {
         this.result.set(response);
       },
-      error: (error: ApplicationError) => {
+      error: (error: unknown) => {
         this.handleHttpError(error, 'Failed to load documents');
       }
     });

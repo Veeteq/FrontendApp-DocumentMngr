@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { AfterViewInit, Component, inject, OnInit, signal, viewChild } from '@angular/core';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { finalize } from 'rxjs';
@@ -41,7 +41,7 @@ import { extractDocumentId } from '../service/document.utils';
   templateUrl: './poc.html',
   styleUrl: './poc.css',
 })
-export class Poc implements OnInit {
+export class Poc implements OnInit, AfterViewInit {
   private readonly repository = inject(DocumentRepositoryService);
   private readonly documentApi = inject(DocumentApiService);
   private readonly numberFormatService = inject(NumberFormatService);
@@ -49,6 +49,7 @@ export class Poc implements OnInit {
   private readonly router = inject(Router);
   private readonly documentRequestMapper = inject(DocumentRequestMapperService);
   private readonly documentValidationService = inject(DocumentValidationService);
+  private readonly documentNameAutocomplete = viewChild(DocumentNameAutocompleteComponent);
 
   // Temporary reference data
   readonly documentTypes = [
@@ -71,7 +72,6 @@ export class Poc implements OnInit {
   readonly error = signal<string | null>(null);
   readonly accounts = signal<Account[]>([]);
   readonly validationErrors = signal<string[]>([]);
-
   readonly draft = this.repository.draft;
 
   ngOnInit(): void {
@@ -90,6 +90,10 @@ export class Poc implements OnInit {
       exchangeRate: 1,
     });
     this.initDocumentItem();
+  }
+
+  ngAfterViewInit(): void {
+    queueMicrotask(() => this.focusDocumentName());
   }
 
   updateDraft(patch: Partial<DocumentDraft>) {
@@ -112,7 +116,7 @@ export class Poc implements OnInit {
 
   onCounterpartySelected(counterparty: Counterparty) {
     this.repository.updateDraft({
-      counterparty: counterparty        
+      counterparty: counterparty
     });
   }
 
@@ -253,6 +257,10 @@ export class Poc implements OnInit {
 
   hasValidationError(message: string): boolean {
     return this.validationErrors().includes(message);
+  }
+
+  focusDocumentName() {
+    this.documentNameAutocomplete()?.focus();
   }
 
   private initDocumentItem() {
