@@ -63,8 +63,8 @@ export class MultiItemDocumentCreate implements OnInit, AfterViewInit {
   }
 
   ngOnInit(): void {
-    const hasPreparedDraft  = this.repository.consumePreparedDraft();
-    if (hasPreparedDraft  && this.repository.draft()) return; //DO NOT init document if document is converted from simple to standard
+    const hasPreparedDraft = this.repository.consumePreparedDraft();
+    if (hasPreparedDraft && this.repository.draft()) return; //DO NOT init document if document is converted from simple to standard
 
     this.repository.initDocument({});
   }
@@ -202,6 +202,22 @@ export class MultiItemDocumentCreate implements OnInit, AfterViewInit {
           this.handleHttpError(error, 'Unable to create document');
         },
       });
+  }
+
+  onFormEnter(event: Event) {
+    const keyboardEvent = event as KeyboardEvent;
+
+    if (keyboardEvent.defaultPrevented) return;
+    if (this.documentItemDraft()) {
+      keyboardEvent.preventDefault();
+      return;
+    }
+
+    const target = keyboardEvent.target as HTMLElement;
+    if (target.tagName === 'TEXTAREA' || target.tagName === 'BUTTON') return;
+
+    keyboardEvent.preventDefault();
+    this.submit();
   }
 
   resetForm(): void {

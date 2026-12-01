@@ -110,6 +110,7 @@ export class ItemAutocompleteComponent {
       case 'Enter':
         if (this.highlightedIndex() >= 0) {
           $event.preventDefault();
+          $event.stopPropagation();
           this.selectItem(items[this.highlightedIndex()]);
         }
         break;
