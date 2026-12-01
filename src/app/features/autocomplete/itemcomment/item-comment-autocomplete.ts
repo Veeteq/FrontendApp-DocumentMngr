@@ -112,6 +112,7 @@ export class ItemCommentAutocompleteComponent {
       case 'Enter':
         if (this.highlightedIndex() >= 0) {
           $event.preventDefault();
+          $event.stopPropagation();
           this.selectComment(comments[this.highlightedIndex()]);
         }
         break;
