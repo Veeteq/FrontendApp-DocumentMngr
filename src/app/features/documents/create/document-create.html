@@ -5,7 +5,7 @@
     <!-- Left side: Document editor START-->
     <div class="col-span-8">
 
-      <form class="space-y-2 rounded-lg bg-white p-3 shadow" (ngSubmit)="submit()">
+      <form class="space-y-2 rounded-lg bg-white p-3 shadow" (ngSubmit)="submit()" (keydown.control.enter)="onCtrlEnter($event)">
 
         <!-- Document header panel -->
         <app-header

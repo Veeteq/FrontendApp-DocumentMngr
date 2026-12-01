@@ -1,6 +1,7 @@
 import { Injectable } from "@angular/core";
 import { CreateDocumentItemRequest } from "../../../core/dto/create-document-item-request.model";
 import { CreateDocumentRequest } from "../../../core/dto/create-document-request.model";
+import { getLocalDate } from "../../../core/locale/local-date-utils";
 import { DocumentDraft } from "../model/document-draft.model";
 import { DocumentItemDraft } from "../model/document-item-draft.model";
 import { DocumentItem } from "../model/document-item.model";
@@ -31,7 +32,7 @@ export class DocumentRequestMapperService {
 
   toDocumentDraft(document: Document): DocumentDraft {
     const documentDraft: DocumentDraft = {
-      documentDate: this.getToday(),
+      documentDate: getLocalDate(),
 
       documentType: document.documentType,
       documentName: document.documentName,
@@ -78,11 +79,4 @@ export class DocumentRequestMapperService {
     return trimmed || undefined;
   }
 
-  private getToday(): string {
-    const today = new Date();
-    const year = today.getFullYear();
-    const month = String(today.getMonth() + 1).padStart(2, '0');
-    const day = String(today.getDate()).padStart(2, '0');
-    return `${year}-${month}-${day}`;
-  }
 }

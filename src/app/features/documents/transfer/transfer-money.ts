@@ -108,7 +108,7 @@ export class TransferMoney implements OnInit {
     this.updateDraft({ exchangeRate: 1 / currentRate });
   }
 
-  submit() {
+  submit(): void {
     if (this.creating()) return;
 
     const transfer = this.repository.draft();
@@ -151,9 +151,8 @@ export class TransferMoney implements OnInit {
       });
   }
 
-  resetForm() {
+  resetForm(): void {
     this.validationErrors.set([]);
-
     this.repository.initTransfer({});
   }
 

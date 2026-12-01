@@ -67,9 +67,9 @@
   <div class="mt-1 flex items-center justify-end border-t border-gray-300 pt-1 pb-2">
     <div class="grid min-w-64 grid-cols-2 gap-x-4 gap-y-1 text-xs">
       <span class="text-gray-500">Expenses:</span>
-      <span class="text-right font-normal text-red-600">{{ formatAmount(getExpensesTotal(), 2) }} {{ documentCurrency() }}</span>
+      <span class="text-right font-normal text-red-600">{{ formatAmount(expensesTotal(), 2) }} {{ documentCurrency() }}</span>
       <span class="text-gray-500">Incomes:</span>
-      <span class="text-right font-normal text-green-600">{{ formatAmount(getIncomesTotal(), 2) }} {{ documentCurrency() }}</span>
+      <span class="text-right font-normal text-green-600">{{ formatAmount(incomesTotal(), 2) }} {{ documentCurrency() }}</span>
       <span class="text-gray-600 font-medium">Document Total:</span>
       <span class="text-right font-semibold border-t border-gray-500 border-dotted" [class]="getDocumentTotalClass()">{{ formatDocumentTotal() }} {{ documentCurrency() }}</span>
     </div>

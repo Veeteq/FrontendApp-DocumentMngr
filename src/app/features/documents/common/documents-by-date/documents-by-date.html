@@ -7,7 +7,7 @@
     <div class="mb-2 flex items-baseline gap-2">
       <h2 class="text-sm font-semibold underline text-gray-700 mb-2">Documents for:</h2>
       <span class="mt-0.5 text-xs text-gray-500">{{ documentDate() }}</span>
-    </div>  
+    </div>
 
     @if (loading()) {
       <div class="flex min-h-40 items-center justify-center text-sm text-gray-500">Loading documents...</div>
@@ -26,34 +26,40 @@
 
       <div class="mt-3 divide-y divide-gray-200">
         @for (doc of result()!.data; track doc.documentId) {
-          <div class="py-2 px-2 rounded-md" 
+          <div class="py-2 px-2 rounded-md"
           [class.bg-green-50]="doc.documentId === selectedDocumentId()"
           [class.border-l-2]="doc.documentId === selectedDocumentId()"
-          [class.border-green-600]="doc.documentId === selectedDocumentId()">  
-            @if (isTransfer(doc) && doc.transferDetails; as transfer) {
-              <!-- Transfer: amount -->
-              <div class="grid grid-cols-[1fr_auto] items-center gap-2">
-                <div class="text-sm font-semibold text-gray-800">TRANSFER</div>
-                <div class="text-sm font-semibold text-right text-gray-800 whitespace-nowrap">
-                  @if (transfer.sourceCurrency === transfer.targetCurrency) { 
-                    {{ formatAmount(transfer.sourceAmount) }} {{ transfer.sourceCurrency }}
-                  } @else {
-                    {{ formatAmount(transfer.sourceAmount) }} {{ transfer.sourceCurrency }}
-                    <span class="text-gray-400 mx-1">→</span>
-                    {{ formatAmount(transfer.targetAmount) }} {{ transfer.targetCurrency }}
-                  }
+          [class.border-green-600]="doc.documentId === selectedDocumentId()">
+            @if (isTransfer(doc)) {
+              @if (doc.transferDetails; as transfer) {
+                <!-- Transfer: amount -->
+                <div class="grid grid-cols-[1fr_auto] items-center gap-2">
+                  <div class="text-sm font-semibold text-gray-800">TRANSFER</div>
+                  <div class="text-sm font-semibold text-right text-gray-800 whitespace-nowrap">
+                    @if (transfer.sourceCurrency === transfer.targetCurrency) {
+                      {{ formatAmount(transfer.sourceAmount) }} {{ transfer.sourceCurrency }}
+                    } @else {
+                      {{ formatAmount(transfer.sourceAmount) }} {{ transfer.sourceCurrency }}
+                      <span class="text-gray-400 mx-1">→</span>
+                      {{ formatAmount(transfer.targetAmount) }} {{ transfer.targetCurrency }}
+                    }
+                  </div>
                 </div>
-              </div>
-                  
-              <!-- Transfer: accounts and details link -->
-              <div class="grid grid-cols-[1fr_auto] items-center gap-2 mt-1">
-                <div class="text-xs text-gray-500 min-w-0">
-                  <span class="truncate">{{ transfer.sourceAccount.accountName }}</span>
-                  <span class="mx-1">→</span>
-                  <span class="truncate">{{ transfer.targetAccount.accountName }}</span>
+
+                <!-- Transfer: accounts and details link -->
+                <div class="grid grid-cols-[1fr_auto] items-center gap-2 mt-1">
+                  <div class="text-xs text-gray-500 min-w-0">
+                    <span class="truncate">{{ transfer.sourceAccount.accountName }}</span>
+                    <span class="mx-1">→</span>
+                    <span class="truncate">{{ transfer.targetAccount.accountName }}</span>
+                  </div>
+                  <a class="text-xs text-blue-600 hover:text-blue-800 hover:underline whitespace-nowrap" [routerLink]="['/documents/details', doc.documentId]">Details</a>
                 </div>
-                <a class="text-xs text-blue-600 hover:text-blue-800 hover:underline whitespace-nowrap" [routerLink]="['/documents/details', doc.documentId]">Details</a>
-              </div>
+              } @else {
+                <div class="text-xs text-gray-500">
+                  Transfer details unavailable
+                </div>
+              }
             } @else {
               <!-- Regular document -->
               <div class="flex items-start justify-between gap-2">
@@ -72,7 +78,7 @@
                   </a>
                 </div>
               </div>
-            }            
+            }
           </div>
         }
       </div>

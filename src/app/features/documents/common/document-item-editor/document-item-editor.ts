@@ -50,6 +50,7 @@ export class DocumentItemEditor {
     const keyboardEvent = event as KeyboardEvent;
 
     if (keyboardEvent.defaultPrevented) return;
+    if (keyboardEvent.ctrlKey) return;
 
     const target = keyboardEvent.target as HTMLElement;
     if (target.tagName === 'TEXTAREA' || target.tagName === 'BUTTON') return;

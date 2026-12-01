@@ -1,4 +1,4 @@
-import { Component, inject, input, output } from "@angular/core";
+import { Component, computed, inject, input, output } from "@angular/core";
 import { NumberFormatService } from "../../../../core/locale/number-format.service";
 import { DocumentItemDraft } from "../../model/document-item-draft.model";
 import { DocumentItem } from "../../model/document-item.model";
@@ -19,6 +19,13 @@ export class DocumentItemList {
   readonly editItem = output<number>();
   readonly deleteItem = output<number>();
 
+  readonly expensesTotal = computed(() => this.getTypeTotal(ItemType.EXP));
+  readonly incomesTotal = computed(() => this.getTypeTotal(ItemType.INC));
+  readonly documentTotal = computed(() => {
+    const total = this.documentItems().reduce((sum, item) => sum + this.getItemTotal(item),0);
+    return this.numberFormatService.roundHalfUp(total, 2);
+  });
+
   formatItemTotal(item: DocumentItem | DocumentItemDraft): string {
     return this.numberFormatService.format(this.getItemTotal(item), 2);
   }
@@ -31,20 +38,12 @@ export class DocumentItemList {
     return this.numberFormatService.getTotalClass(this.getItemTotal(item));
   }
 
-  getExpensesTotal(): number {
-    return this.getTypeTotal(ItemType.EXP);
-  }
-
-  getIncomesTotal(): number {
-    return this.getTypeTotal(ItemType.INC);
-  }
-
   getDocumentTotalClass(): string {
-    return this.numberFormatService.getTotalClass(this.getDocumentTotal());
+    return this.numberFormatService.getTotalClass(this.documentTotal());
   }
 
   formatDocumentTotal() {
-    return this.numberFormatService.format(this.getDocumentTotal(), 2);
+    return this.numberFormatService.format(this.documentTotal(), 2);
   }
 
   private getTypeTotal(type: ItemType): number {
@@ -56,10 +55,5 @@ export class DocumentItemList {
   private getItemTotal(item: DocumentItem | DocumentItemDraft): number {
     return this.numberFormatService.calculateDocumentItemTotal(item.itemQuantity, item.itemPrice, item.itemType);
   }  
-
-  private getDocumentTotal(): number {
-    const total = this.documentItems().reduce((sum, item) => sum + this.getItemTotal(item), 0);
-    return this.numberFormatService.roundHalfUp(total, 2);
-  }
 
 }

@@ -1,7 +1,8 @@
 import { Injectable, signal } from "@angular/core";
-import { DocumentType } from "../model/document-type.model";
-import { DocumentDraft } from "../model/document-draft.model";
+import { getLocalDate } from "../../../core/locale/local-date-utils";
 import { Currency } from "../model/currency.model";
+import { DocumentDraft } from "../model/document-draft.model";
+import { DocumentType } from "../model/document-type.model";
 
 @Injectable({
   providedIn: 'root'
@@ -19,10 +20,8 @@ export class DocumentRepositoryService {
    * This should be called when user starts "New Document".
    */
   initDocument(base: Partial<DocumentDraft>) {
-    const now = new Date().toISOString();
-
     const document: DocumentDraft = {
-      documentDate: base.documentDate ?? now.substring(0, 10),
+      documentDate: base.documentDate ?? getLocalDate(),
       documentType: base.documentType ?? DocumentType.BILL,
       documentName: base.documentName ?? '',
       documentComment: base.documentComment ?? '',

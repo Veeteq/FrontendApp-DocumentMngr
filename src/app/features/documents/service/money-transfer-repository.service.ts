@@ -1,7 +1,6 @@
 import { Injectable, signal } from '@angular/core';
-import { MoneyTransferDraft, ProvisionAt } from '../model/money-transfer-draft.model';
-import { Account } from '../model/account.model';
-import { PaymentMethod } from '../model/payment-method.model';
+import { getLocalDate } from '../../../core/locale/local-date-utils';
+import { MoneyTransferDraft } from '../model/money-transfer-draft.model';
 
 @Injectable({
   providedIn: 'root',
@@ -13,10 +12,8 @@ export class TransferRepositoryService {
   readonly draft = this._draft.asReadonly();
 
   initTransfer(base: Partial<MoneyTransferDraft>): void {
-    const now = new Date().toISOString();
-
     const transfer: MoneyTransferDraft = {
-      transferDate: base.transferDate ?? now.substring(0, 10),
+      transferDate: base.transferDate ?? getLocalDate(),
       sourceAccount: base.sourceAccount ?? null,
       targetAccount: base.targetAccount ?? null,
       transferAmount: base.transferAmount ?? 0,
