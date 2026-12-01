@@ -108,6 +108,7 @@ export class DocumentNameAutocompleteComponent {
       case 'Enter':
         if (this.highlightedIndex() >= 0) {
           $event.preventDefault();
+          $event.stopPropagation();
           this.selectName(names[this.highlightedIndex()]);
         }
         break;

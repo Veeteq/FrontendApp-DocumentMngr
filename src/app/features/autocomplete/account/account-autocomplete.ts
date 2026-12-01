@@ -109,6 +109,7 @@ export class AccountAutocompleteComponent {
       case 'Enter':
         if (this.highlightedIndex() >= 0) {
           $event.preventDefault();
+          $event.stopPropagation();
           this.selectAccount(accounts[this.highlightedIndex()]);
         }
         break;

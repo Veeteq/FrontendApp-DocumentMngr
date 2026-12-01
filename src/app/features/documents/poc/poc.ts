@@ -25,6 +25,7 @@ import { DocumentRepositoryService } from '../service/document-repository.servic
 import { DocumentRequestMapperService } from '../service/document-request-mapper.service';
 import { DocumentValidationService } from '../service/document-validation.service';
 import { extractDocumentId } from '../service/document.utils';
+import { DocumentsByDate } from '../common/documents-by-date/documents-by-date';
 
 @Component({
   selector: 'app-poc',
@@ -37,6 +38,7 @@ import { extractDocumentId } from '../service/document.utils';
     ItemAutocompleteComponent,
     ItemCommentAutocompleteComponent,
     NumberInputComponent,
+    DocumentsByDate
   ],
   templateUrl: './poc.html',
   styleUrl: './poc.css',
