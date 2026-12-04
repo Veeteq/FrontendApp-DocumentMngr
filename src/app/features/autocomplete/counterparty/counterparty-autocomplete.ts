@@ -111,6 +111,7 @@ export class CounterpartyAutocompleteComponent {
       case 'Enter':
         if (this.highlightedIndex() >= 0) {
           $event.preventDefault();
+          $event.stopPropagation();
           this.selectCounterparty(counterparties[this.highlightedIndex()]);
         }
         break;

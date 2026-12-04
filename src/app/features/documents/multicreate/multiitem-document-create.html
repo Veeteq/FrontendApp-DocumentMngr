@@ -1,7 +1,7 @@
 @if (draft(); as currentDraft) {
   <!-- 12-column page definition START -->
   <div class="grid grid-cols-12 gap-3 items-start">
-  
+
 
     <!-- Left side: Document editor START-->
     <div class="col-span-8">
@@ -30,7 +30,9 @@
             </div>
 
             @if (!documentItemDraft()) {
-              <button type="button" class="rounded bg-blue-600 px-3 py-1 text-xs font-medium text-white hover:bg-blue-700"
+              <button type="button"
+              #addItemButton
+              class="rounded border border-blue-300 bg-white text-blue-700 hover:bg-blue-50 px-3 py-1"
               (click)="initDocumentItem()">
               + Add Item
               </button>
@@ -66,7 +68,7 @@
                 [itemTypes]="itemTypes"
                 [validationErrors]="itemValidationErrors()"
                 (itemChange)="updateDocumentItemDraft($event)"
-                (submitItem)="saveDocumentItem()"/>
+                (submitItem)="saveDocumentItemOnEnterBtn()"/>
 
               <!-- Editor actions -->
               <div class="mt-3 flex justify-end gap-2">
@@ -87,7 +89,7 @@
             </button>
 
             <button type="submit"
-              class="rounded bg-blue-600 text-white hover:bg-blue-700 disabled:bg-blue-300 disabled:cursor-not-allowed px-4 py-1"
+              class="rounded border border-green-600 bg-white text-green-700 hover:bg-green-50 disabled:text-gray-300 disabled:cursor-not-allowed px-4 py-1"
               [disabled]="creating() || documentItemDraft() != null ||currentDraft.documentItems.length === 0">
               {{ creating() ? 'Creating...' : 'Create Document' }}
             </button>

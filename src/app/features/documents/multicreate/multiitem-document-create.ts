@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, effect, inject, OnInit, signal, viewChild } from "@angular/core";
+import { AfterViewInit, Component, effect, ElementRef, inject, OnInit, signal, viewChild } from "@angular/core";
 import { FormsModule } from "@angular/forms";
 import { Router } from "@angular/router";
 import { finalize } from "rxjs";
@@ -38,8 +38,10 @@ export class MultiItemDocumentCreate implements OnInit, AfterViewInit {
   private readonly documentValidationService = inject(DocumentValidationService);
   private readonly documentRequestMapper = inject(DocumentRequestMapperService);
   private readonly router = inject(Router);
+
   private readonly header = viewChild(Header);
   private readonly documentItemEditor = viewChild(DocumentItemEditor);
+  private readonly addItemButton = viewChild<ElementRef<HTMLButtonElement>>('addItemButton');
 
   readonly itemTypes = Object.values(ItemType);
   readonly draft = this.repository.draft;
@@ -50,6 +52,7 @@ export class MultiItemDocumentCreate implements OnInit, AfterViewInit {
   readonly editingItemIndex = signal<number | null>(null);
   readonly creating = signal(false);
   readonly focusDocumentItemRequested = signal(false);
+  readonly focusAddItemButtonRequested = signal(false);
 
   constructor() {
     effect(() => {
@@ -59,6 +62,15 @@ export class MultiItemDocumentCreate implements OnInit, AfterViewInit {
 
       this.focusDocumentItemRequested.set(false);
       documentItemEditor.focusItem();
+    });
+
+    effect(() => {
+      const addItemButton = this.addItemButton();
+      const focusRequested = this.focusAddItemButtonRequested();
+      if (!addItemButton || !focusRequested) return;
+
+      this.focusAddItemButtonRequested.set(false);
+      addItemButton.nativeElement.focus();
     });
   }
 
@@ -89,18 +101,18 @@ export class MultiItemDocumentCreate implements OnInit, AfterViewInit {
     this.closeDocumentItemEditor();
   }
 
-  saveDocumentItem() {
+  saveDocumentItem(): boolean {
     const item = this.documentItemDraft();
-    if (!item) return;
+    if (!item) return false;
 
     const errors = this.documentValidationService.validateDocumentItem(item);
     this.itemValidationErrors.set(errors);
     if (errors.length > 0) {
       console.log('errors: ' + errors);
-      return;
+      return false;
     }
     const document = this.repository.draft();
-    if (!document) return;
+    if (!document) return false;
 
     const editingIndex = this.editingItemIndex();
 
@@ -118,6 +130,7 @@ export class MultiItemDocumentCreate implements OnInit, AfterViewInit {
       });
     }
     this.closeDocumentItemEditor();
+    return true;
   }
 
   deleteDocumentItem(index: number): void {
@@ -221,14 +234,24 @@ export class MultiItemDocumentCreate implements OnInit, AfterViewInit {
   }
 
   resetForm(): void {
-    this.validationErrors.set([]);
-    this.repository.initDocument({});
+  this.closeDocumentItemEditor();
+
+  this.validationErrors.set([]);
+  this.focusDocumentItemRequested.set(false);
+  this.focusAddItemButtonRequested.set(false);
+
+  this.repository.initDocument({});
   }
 
   cancel() {
-    this.validationErrors.set([]);
-    this.repository.initDocument({});
+    this.resetForm();
     this.router.navigate(['/documents/list']);
+  }
+
+  saveDocumentItemOnEnterBtn(): void {    
+    const saved = this.saveDocumentItem();
+    if (!saved) return;
+    this.focusAddItemButtonRequested.set(true);
   }
 
   private closeDocumentItemEditor(): void {
