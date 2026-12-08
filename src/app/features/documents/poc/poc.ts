@@ -25,6 +25,8 @@ import { DocumentRepositoryService } from '../service/document-repository.servic
 import { DocumentRequestMapperService } from '../service/document-request-mapper.service';
 import { DocumentValidationService } from '../service/document-validation.service';
 import { extractDocumentId } from '../service/document.utils';
+import { DocumentsByDate } from '../common/documents-by-date/documents-by-date';
+import { getLocalDate } from '../../../core/locale/local-date-utils';
 
 @Component({
   selector: 'app-poc',
@@ -37,6 +39,7 @@ import { extractDocumentId } from '../service/document.utils';
     ItemAutocompleteComponent,
     ItemCommentAutocompleteComponent,
     NumberInputComponent,
+    DocumentsByDate
   ],
   templateUrl: './poc.html',
   styleUrl: './poc.css',
@@ -76,7 +79,7 @@ export class Poc implements OnInit, AfterViewInit {
 
   ngOnInit(): void {
     this.repository.initDocument({
-      documentDate: new Date().toISOString().substring(0, 10),
+      documentDate: getLocalDate(),
       documentType: DocumentType.BILL,
       documentName: '',
       documentComment: '',
@@ -173,7 +176,7 @@ export class Poc implements OnInit, AfterViewInit {
     return this.numberFormatService.format(total, 2);
   }
 
-  submit() {
+  submit(): void {
     if (this.creating()) return; // Prevent multiple submissions
 
     const document = this.repository.draft();
@@ -216,11 +219,11 @@ export class Poc implements OnInit, AfterViewInit {
       });
   }
 
-  resetForm() {
+  resetForm(): void {
     this.validationErrors.set([]);
 
     this.repository.initDocument({
-      documentDate: new Date().toISOString().substring(0, 10),
+      documentDate: getLocalDate(),
       documentType: DocumentType.BILL,
       documentName: '',
       documentComment: '',

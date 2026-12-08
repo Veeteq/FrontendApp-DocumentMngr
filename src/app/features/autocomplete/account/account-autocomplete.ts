@@ -107,8 +107,9 @@ export class AccountAutocompleteComponent {
         this.highlightedIndex.update(index => Math.max(index - 1, 0));
         break;
       case 'Enter':
-        if (this.highlightedIndex() >= 0) {
+        if (!$event.ctrlKey && this.highlightedIndex() >= 0) {
           $event.preventDefault();
+          $event.stopPropagation();
           this.selectAccount(accounts[this.highlightedIndex()]);
         }
         break;

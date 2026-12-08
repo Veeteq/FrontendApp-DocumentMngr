@@ -19,7 +19,7 @@ export class Login {
   username: string = '';
   password: string = '';
 
-  submit() {
+  submit(): void {
     this.loading.set(true);
     this.error.set(null);
 

@@ -76,7 +76,7 @@ export class DocumentCreate implements OnInit, AfterViewInit {
     });
   }
 
-  submit() {
+  submit(): void {
     if (this.creating()) return; // Prevent multiple submissions
 
     const document = this.repository.draft();
@@ -119,6 +119,18 @@ export class DocumentCreate implements OnInit, AfterViewInit {
       });
   }
 
+  onCtrlEnter(event: Event) {
+    const keyboardEvent = event as KeyboardEvent;
+    if (keyboardEvent.ctrlKey && keyboardEvent.key === 'Enter') {
+      if (keyboardEvent.defaultPrevented) return;
+
+      keyboardEvent.preventDefault();
+      keyboardEvent.stopPropagation();
+
+      this.submit();
+    }
+  }
+
   convertToStandard() {
     const document = this.draft();
     if (!document) return;
@@ -135,13 +147,13 @@ export class DocumentCreate implements OnInit, AfterViewInit {
     this.router.navigate(['/documents/standard',]);
   }
 
-  resetForm() {
+  resetForm(): void {
     this.validationErrors.set([]);
     this.repository.initDocument({});
     this.initDocumentItem();
   }
 
-  cancel() {
+  cancel(): void {
     this.validationErrors.set([]);
     this.repository.initDocument({});
     this.router.navigate(['/documents/list']);

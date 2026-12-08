@@ -76,7 +76,6 @@ export class ItemCommentAutocompleteComponent {
         this.highlightedIndex.set(items.length > 0 ? 0 : -1);
         const searchable = this.searchText().trim().length >= 3;
         this.opened.set(searchable);
-        console.log('opened: ' + this.opened());
       });
   }
 
@@ -110,7 +109,7 @@ export class ItemCommentAutocompleteComponent {
         this.highlightedIndex.update(index => Math.max(index - 1, 0));
         break;
       case 'Enter':
-        if (this.highlightedIndex() >= 0) {
+        if (!$event.ctrlKey && this.highlightedIndex() >= 0) {
           $event.preventDefault();
           $event.stopPropagation();
           this.selectComment(comments[this.highlightedIndex()]);
