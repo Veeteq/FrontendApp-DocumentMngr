@@ -1,0 +1,50 @@
+import { AddressBookType } from './addressbook-type.model';
+
+export interface AddressDraft {
+  country: string;
+  postcode: string;
+  city: string;
+  street: string;
+}
+  
+export interface ContactDraft {
+  type: AddressBookType;
+
+  // Person
+  firstName: string;
+  lastName: string;
+
+  // Company
+  companyName: string;
+  taxId: string;
+
+  // Common
+  displayName: string;
+  bankAccountNumber: string;
+  tags: string[];
+
+  address: AddressDraft;
+}
+
+export function createContactDraft(type: AddressBookType = 'COMPANY'): ContactDraft {
+  return {
+    type,
+
+    firstName: '',
+    lastName: '',
+
+    companyName: '',
+    taxId: '',
+
+    displayName: '',
+    bankAccountNumber: '',
+    tags: [],
+
+    address: {
+      country: '',
+      postcode: '',
+      city: '',
+      street: ''
+    }
+  };
+}

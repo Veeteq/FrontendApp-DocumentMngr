@@ -1,0 +1,224 @@
+<div class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" (click)="close()">
+  <div class="flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-lg bg-white shadow-xl"
+    #dialog
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="addressbook-create-title"
+    tabindex="-1"
+    (keydown)="onDialogKeydown($event)"
+    (click)="$event.stopPropagation()">
+    <!-- Header -->
+    <div class="flex items-start justify-between bg-gray-50 border-b border-gray-200 px-3 py-2">
+      <div>
+        <h2 id="addressbook-create-title" class="text-sm font-semibold text-gray-900">Create Counterparty</h2>
+        <p class="mt-0.5 text-xs text-gray-500">Add a new person or company to your address book.</p>
+      </div>
+      <button
+        type="button"
+        class="rounded-md p-1 text-gray-400 hover:bg-gray-100 hover:text-gray-700"
+        aria-label="Close dialog"
+        (click)="close()">
+        ✕
+      </button>
+    </div>  
+
+    <!-- Content -->
+    <div class="min-h-0 flex-1 overflow-y-auto p-3">
+      <!-- <div class="rounded-md border border-dashed border-gray-300 bg-gray-50 px-3 py-6 text-center text-xs text-gray-500"> -->
+        
+        <!-- Counterparty type -->
+        <div class="grid grid-cols-2 gap-2">
+        
+          <!-- Company -->
+          <button
+            type="button"
+            class="rounded-md border px-3 py-2 text-left transition-colors"
+            [class.border-green-600]="draft().type === 'COMPANY'"
+            [class.bg-green-50]="draft().type === 'COMPANY'"
+            [class.border-gray-300]="draft().type !== 'COMPANY'"
+            [class.bg-white]="draft().type !== 'COMPANY'"
+            [attr.aria-pressed]="draft().type === 'COMPANY'"
+            (click)="selectType('COMPANY')">
+        
+            <div class="text-xs font-semibold text-gray-800">Company</div>
+            <div class="mt-0.5 text-xs text-gray-500">Business counterparty</div>
+          </button>
+        
+          <!-- Person -->
+          <button
+            type="button"
+            class="rounded-md border px-3 py-2 text-left transition-colors"
+            [class.border-green-600]="draft().type === 'PERSON'"
+            [class.bg-green-50]="draft().type === 'PERSON'"
+            [class.border-gray-300]="draft().type !== 'PERSON'"
+            [class.bg-white]="draft().type !== 'PERSON'"
+            [attr.aria-pressed]="draft().type === 'PERSON'"
+            (click)="selectType('PERSON')">
+        
+            <div class="text-xs font-semibold text-gray-800">Person</div>
+            <div class="mt-0.5 text-xs text-gray-500">Individual counterparty</div>
+          </button>
+        </div>
+
+        <!-- Contact details -->
+        <section class="mt-4">
+          <h3 class="mb-1 text-xs font-semibold text-gray-700">{{ draft().type === 'COMPANY' ? 'Company details' : 'Personal details' }}</h3>
+
+          @if (draft().type === 'COMPANY') {
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="companyName" class="mb-1 block text-xs text-gray-600">Company name <span class="text-red-600">*</span></label>
+              <input id="companyName" type="text" class="w-full rounded border border-gray-300 px-2 py-1 text-xs focus:border-green-600 focus:outline-none" placeholder="Enter company name"
+                #companyNameInput
+                [ngModel]="draft().companyName" 
+                (ngModelChange)="draft.update(d => ({ ...d, companyName: $event }))"
+                [class.border-red-500]="errors().companyName"
+                [attr.aria-invalid]="!!errors().companyName"/>
+              @if (errors().companyName) {
+                <p class="mt-1 text-[11px] text-red-600">{{ errors().companyName }}</p>
+              }
+            </div>
+
+            <div>
+              <label for="taxId" class="mb-1 block text-xs text-gray-600">Tax ID</label>
+              <input id="taxId" type="text" class="w-full rounded border border-gray-300 px-2 py-1 text-xs focus:border-green-600 focus:outline-none" placeholder="Enter tax ID"
+                [ngModel]="draft().taxId"
+                (ngModelChange)="draft.update(d => ({ ...d, taxId: $event }))"
+                />
+            </div>
+          </div>
+          } @else {
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="firstName" class="mb-1 block text-xs text-gray-600">First name <span class="text-red-600">*</span></label>
+              <input id="firstName" type="text" class="w-full rounded border border-gray-300 px-2 py-1 text-xs focus:border-green-600 focus:outline-none" placeholder="Enter first name"
+                #firstNameInput
+                [ngModel]="draft().firstName"
+                (ngModelChange)="draft.update(d => ({ ...d, firstName: $event }))"
+                [class.border-red-500]="errors().firstName"
+                [attr.aria-invalid]="!!errors().firstName"/>
+              @if (errors().firstName) {
+                <p class="mt-1 text-[11px] text-red-600">{{ errors().firstName }}</p>
+              }
+            </div>
+
+            <div>
+              <label for="lastName" class="mb-1 block text-xs text-gray-600">Last name <span class="text-red-600">*</span></label>
+              <input id="lastName" type="text" class="w-full rounded border border-gray-300 px-2 py-1 text-xs focus:border-green-600 focus:outline-none" placeholder="Enter last name"
+                [ngModel]="draft().lastName"
+                (ngModelChange)="draft.update(d => ({ ...d, lastName: $event }))"
+                [class.border-red-500]="errors().lastName"
+                [attr.aria-invalid]="!!errors().lastName"/>
+              @if (errors().lastName) {
+                <p class="mt-1 text-[11px] text-red-600">{{ errors().lastName }}</p>
+              }
+            </div>
+          </div>
+          }
+        </section>
+
+        <!-- Address -->
+        <section class="mt-4">
+          <h3 class="mb-1 text-xs font-semibold text-gray-700">Address <span class="font-normal text-gray-400">(optional)</span></h3>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="country" class="mb-1 block text-xs text-gray-600">Country</label>
+              <input id="country" type="text" class="w-full rounded border border-gray-300 px-2 py-1 text-xs focus:border-green-600 focus:outline-none" placeholder="Country"
+                [ngModel]="draft().address.country"
+                (ngModelChange)="draft.update(d => ({...d, address: { ...d.address, country: $event }}))"
+                [class.border-red-500]="errors().country"
+                [attr.aria-invalid]="!!errors().country"/>
+              @if (errors().country) {
+                <p class="mt-1 text-[11px] text-red-600">{{ errors().country }}</p>
+              }
+            </div>
+            <div>
+              <label for="postcode" class="mb-1 block text-xs text-gray-600">Postcode</label>
+              <input id="postcode" type="text" class="w-full rounded border border-gray-300 px-2 py-1 text-xs focus:border-green-600 focus:outline-none" placeholder="Postcode"
+                [ngModel]="draft().address.postcode"
+                (ngModelChange)="draft.update(d => ({...d, address: { ...d.address, postcode: $event }}))"/>              
+            </div>
+            <div>
+              <label for="city" class="mb-1 block text-xs text-gray-600">City</label>
+              <input id="city" type="text" class="w-full rounded border border-gray-300 px-2 py-1 text-xs focus:border-green-600 focus:outline-none" placeholder="City"
+                [ngModel]="draft().address.city"
+                (ngModelChange)="draft.update(d => ({...d, address: { ...d.address, city: $event } }))"
+                [class.border-red-500]="errors().city"
+                [attr.aria-invalid]="!!errors().city"/>
+              @if (errors().city) {
+                <p class="mt-1 text-[11px] text-red-600">{{ errors().city }}</p>
+              }
+            </div>
+            <div>
+              <label for="street" class="mb-1 block text-xs text-gray-600">Street</label>
+              <input id="street" type="text" class="w-full rounded border border-gray-300 px-2 py-1 text-xs focus:border-green-600 focus:outline-none" placeholder="Street and house number"
+                [ngModel]="draft().address.street"
+                (ngModelChange)="draft.update(d => ({...d, address: { ...d.address, street: $event }}))"/>
+            </div>
+          </div>
+        </section>
+
+        <!-- Additional information -->
+        <section class="mt-4">
+          <h3 class="mb-2 text-xs font-semibold text-gray-700">Additional information</h3>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="displayName" class="mb-1 block text-xs text-gray-600">Display name <span class="text-red-600">*</span></label>
+              <input id="displayName" type="text" class="w-full rounded border border-gray-300 px-2 py-1 text-xs focus:border-green-600 focus:outline-none" placeholder="Display name"
+              [ngModel]="draft().displayName"
+              (ngModelChange)="draft.update(d => ({ ...d, displayName: $event }))"
+              [class.border-red-500]="errors().displayName"
+              [attr.aria-invalid]="!!errors().displayName"/>
+            @if (errors().displayName) {
+              <p class="mt-1 text-[11px] text-red-600">{{ errors().displayName }}</p>
+            }
+            </div>
+            <div>
+              <label for="bankAccountNumber" class="mb-1 block text-xs text-gray-600">Bank account number</label>
+              <input id="bankAccountNumber" type="text" class="w-full rounded border border-gray-300 px-2 py-1 text-xs focus:border-green-600 focus:outline-none" placeholder="Bank account number"
+                [ngModel]="draft().bankAccountNumber"
+                (ngModelChange)="draft.update(d => ({...d, bankAccountNumber: $event}))"/>
+            </div>
+          </div>
+          <div class="mt-3">
+            <label for="tags" class="mb-1 block text-xs text-gray-600">Tags</label>
+            <div class="flex min-h-8 w-full flex-wrap items-center gap-1 rounded border border-gray-300 bg-white px-2 py-1 focus-within:border-green-600"
+              (click)="tagInput.focus()">
+              @for (tag of draft().tags; track tag) {
+                <span class="inline-flex items-center gap-1 rounded border border-green-200 bg-green-50 px-1.5 py-0.5 text-xs text-green-800">
+                  {{ tag }}                  
+                  <button type="button" class="font-semibold text-green-700 hover:text-red-600" 
+                  [attr.aria-label]="'Remove tag ' + tag" 
+                  (click)="removeTag(tag); $event.stopPropagation()">×</button>
+                </span>
+              }
+              <input id="tags" type="text" class="min-w-24 flex-1 bg-transparent text-xs outline-none placeholder:text-gray-400" placeholder="Add tag..."
+              #tagInput
+              [ngModel]="tagsInput()"
+              (ngModelChange)="tagsInput.set($event)"
+              (keydown)="onTagKeydown($event)"/>
+            </div>
+            <p class="mt-0.5 text-[10px] text-gray-400">Press Enter or comma to add a tag.</p>
+          </div>  
+        </section>
+      <!-- </div> -->
+    </div>
+
+    <!-- Footer -->
+    <div class="flex justify-end gap-2 border-t border-gray-200 bg-gray-50 px-3 py-2">
+      <button
+        type="button"
+        class="rounded border border-gray-300 bg-white px-3 py-1 text-xs font-medium text-gray-700 hover:bg-gray-100"
+        (click)="close()">
+        Cancel
+      </button>
+
+      <button
+        type="button"        
+        class="rounded bg-green-700 px-3 py-1 text-xs font-medium text-white disabled:cursor-not-allowed disabled:opacity-50"
+        [disabled]="submitting()"
+        (click)="submit()">{{ submitting() ? 'Creating...' : 'Create Contact' }}
+      </button>
+    </div>
+  </div>  
+</div>
