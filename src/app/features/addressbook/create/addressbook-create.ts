@@ -1,12 +1,15 @@
-import { afterNextRender, Component, ElementRef, HostListener, inject, output, signal, viewChild } from '@angular/core';
+import { afterNextRender, Component, computed, DestroyRef, ElementRef, HostListener, inject, output, signal, viewChild, WritableSignal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
-import { finalize } from 'rxjs';
+import { catchError, distinctUntilChanged, finalize, of, Subject, switchMap, timer } from 'rxjs';
 import { ToastService } from '../../common/toast/toast.service';
 import { Counterparty } from '../../documents/model/counterparty.model';
 import { AddressbookApiService } from '../../documents/service/addressbook-api.service';
 import { mapContactDraftToRequest } from '../api/addressbook-request.mapper';
 import { ContactDraft, createContactDraft } from '../model/addressbook-draft.model';
 import { AddressBookType } from '../model/addressbook-type.model';
+import { extractPostalCodeErrorCode, getPostalCodeErrorMessage } from '../model/postal-code-error.model';
+import { PostalCodeResponse } from '../model/postal-code.model';
 
 type ContactField =
   | 'companyName'
@@ -28,6 +31,7 @@ type ValidationErrors = Partial<Record<ContactField, string>>;
 export class AddressbookCreate {
   private readonly addressbookApi = inject(AddressbookApiService);
   private readonly toastService = inject(ToastService);
+  private readonly destroyRef = inject(DestroyRef);
 
   readonly closed = output<void>();
   readonly created = output<Counterparty>();
@@ -36,13 +40,72 @@ export class AddressbookCreate {
   readonly draft = signal<ContactDraft>(createContactDraft());
   readonly tagsInput = signal('');
   readonly errors = signal<ValidationErrors>({});
+  readonly postalCodeData = signal<PostalCodeResponse | null>(null);
+  readonly postalCodeLoading = signal(false);
+  readonly postalCodeError = signal<string | null>(null);
 
   readonly companyNameInput = viewChild<ElementRef<HTMLInputElement>>('companyNameInput');
   readonly firstNameInput = viewChild<ElementRef<HTMLInputElement>>('firstNameInput');
   readonly dialog = viewChild.required<ElementRef<HTMLElement>>('dialog');
+  readonly citySuggestionsList = viewChild<ElementRef<HTMLElement>>('citySuggestionsList');
+  readonly streetSuggestionsList = viewChild<ElementRef<HTMLElement>>('streetSuggestionsList');
+
+  private readonly postalCodeChanges = new Subject<string>();
+
+  readonly activeCityIndex = signal(-1);
+  readonly citySuggestionsOpen = signal(false);
+  readonly citySuggestions = computed(() => {
+    const response = this.postalCodeData();
+    if (!response) return [];
+    const city = this.draft().address.city.trim().toLowerCase();
+
+    return response.cities.filter((c) => c.name.toLowerCase().includes(city));
+  });
+
+  readonly activeStreetIndex = signal(-1);
+  readonly streetSuggestionsOpen = signal(false);
+  readonly streetSuggestions = computed(() => {
+    const response = this.postalCodeData();
+    if (!response) return [];
+    const city = this.draft().address.city.trim().toLowerCase();
+    const street = this.draft().address.street.trim().toLowerCase();
+    const selectedCity = response.cities.find((item) => item.name.toLowerCase() === city);
+    if (!selectedCity) return [];
+
+    return selectedCity.streets.filter((item) => item.toLowerCase().includes(street));
+  });
 
   constructor() {
     afterNextRender(() => this.companyNameInput()?.nativeElement.focus());
+
+    this.postalCodeChanges.pipe(
+        distinctUntilChanged(),
+        switchMap((postalCode) => {
+          if (!postalCode) {
+            this.postalCodeLoading.set(false);
+            return of(null);
+          }
+
+          this.postalCodeLoading.set(true);
+
+          return timer(300).pipe(
+            switchMap(() =>
+              this.addressbookApi.searchByPostalCode(postalCode).pipe(
+                catchError((error) => {
+                  const code = extractPostalCodeErrorCode(error);
+                  this.postalCodeError.set(getPostalCodeErrorMessage(code))
+                  return of(null);
+                }),
+              )
+            )
+          );
+        }),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe((response) => {
+        this.postalCodeData.set(response);
+        this.postalCodeLoading.set(false);
+      });
   }
 
   selectType(type: AddressBookType): void {
@@ -157,7 +220,17 @@ export class AddressbookCreate {
 
   @HostListener('document:keydown.escape')
   onEscape(): void {
-    this.closed.emit();
+    if (this.citySuggestionsOpen() || this.streetSuggestionsOpen()) {
+      this.citySuggestionsOpen.set(false);
+      this.activeCityIndex.set(-1);
+
+      this.streetSuggestionsOpen.set(false);
+      this.activeStreetIndex.set(-1);
+
+      return;
+    }
+
+    this.close();
   }
 
   onDialogKeydown(event: KeyboardEvent): void {
@@ -171,7 +244,8 @@ export class AddressbookCreate {
           'a[href], [tabindex]:not([tabindex="-1"])',
       ),
     ).filter(
-      (element) => element.getClientRects().length > 0 && getComputedStyle(element).visibility !== 'hidden',
+      (element) =>
+        element.getClientRects().length > 0 && getComputedStyle(element).visibility !== 'hidden',
     );
 
     if (focusableElements.length === 0) {
@@ -195,5 +269,151 @@ export class AddressbookCreate {
         first.focus();
       }
     }
+  }
+
+  onCountryChange(country: string): void {
+    this.postalCodeError.set(null);
+    this.citySuggestionsOpen.set(false);
+    this.streetSuggestionsOpen.set(false);
+    this.draft.update((d) => ({ ...d, address: { ...d.address, country: country } }));
+
+    this.postalCodeData.set(null);
+
+    if (country === 'Polska') {
+      this.onPostalCodeChange(this.draft().address.postalCode);
+    } else {
+      this.postalCodeChanges.next('');
+    }
+  }
+
+  onPostalCodeChange(postalCode: string): void {
+    this.postalCodeError.set(null);
+    this.citySuggestionsOpen.set(false);
+    this.streetSuggestionsOpen.set(false);
+    this.draft.update((d) => ({ ...d, address: { ...d.address, postalCode } }));
+    this.postalCodeData.set(null);
+    const country = this.draft().address.country.trim();
+    if (country !== 'Polska') {
+      this.postalCodeChanges.next('');
+      return;
+    }
+    const trimmedPostalCode = postalCode.trim();
+    if (!/^\d{2}-\d{3}$/.test(trimmedPostalCode)) {
+      this.postalCodeChanges.next('');
+      return;
+    }
+    this.postalCodeChanges.next(postalCode);
+  }
+
+  onCityChange(city: string): void {
+    this.draft.update((d) => ({ ...d, address: { ...d.address, city } }));
+    this.citySuggestionsOpen.set(true);
+    this.activeCityIndex.set(-1);
+  }
+
+  selectCity(city: string): void {
+    this.draft.update((d) => ({ ...d, address: { ...d.address, city, street: '' } }));
+    this.citySuggestionsOpen.set(false);
+    this.streetSuggestionsOpen.set(false);
+    this.activeCityIndex.set(-1);
+    this.activeStreetIndex.set(-1);
+  }
+
+  onStreetChange(street: string): void {
+    this.draft.update((d) => ({ ...d, address: { ...d.address, street } }));
+    this.streetSuggestionsOpen.set(true);
+    this.activeStreetIndex.set(-1);
+  }
+
+  selectStreet(street: string): void {
+    this.draft.update((d) => ({ ...d, address: { ...d.address, street } }));
+    this.streetSuggestionsOpen.set(false);
+    this.activeStreetIndex.set(-1);
+  }
+
+  onSuggestionsKeydown(event: KeyboardEvent, type: 'city' | 'street'): void {
+    const isCity = type === 'city';
+    const openSignal = isCity ? this.citySuggestionsOpen : this.streetSuggestionsOpen;
+    const activeIndexSignal = isCity ? this.activeCityIndex : this.activeStreetIndex;
+    const suggestions = isCity
+      ? this.citySuggestions().map((item) => item.name)
+      : this.streetSuggestions();
+
+    if (event.key === 'Tab') {
+      this.handleTabKey(event, isCity, openSignal, activeIndexSignal, suggestions);
+      return;
+    }
+
+    if (!openSignal() || suggestions.length === 0) return;
+
+    switch (event.key) {
+      case 'ArrowDown':
+        event.preventDefault();
+        activeIndexSignal.update((index) => (index + 1) % suggestions.length);
+        requestAnimationFrame(() => this.scrollToActiveSuggestion(type));
+        break;
+      case 'ArrowUp':
+        event.preventDefault();
+        activeIndexSignal.update((index) => (index <= 0 ? suggestions.length - 1 : index - 1));
+        requestAnimationFrame(() => this.scrollToActiveSuggestion(type));
+        break;
+      case 'Enter':
+        if (activeIndexSignal() < 0 || activeIndexSignal() >= suggestions.length) return;
+
+        event.preventDefault();
+        const selectedIndex = activeIndexSignal();
+        const selectedSuggestion = suggestions[selectedIndex];
+        if (isCity) {
+          this.selectCity(selectedSuggestion);
+        } else {
+          this.selectStreet(selectedSuggestion);
+        }
+        activeIndexSignal.set(-1);
+        break;
+      case 'Escape':
+        event.preventDefault();
+        event.stopPropagation();
+        openSignal.set(false);
+        activeIndexSignal.set(-1);
+        break;
+    }
+  }
+
+  private scrollToActiveSuggestion(field: 'city' | 'street'): void {
+    const list =
+      field === 'city'
+        ? this.citySuggestionsList()?.nativeElement
+        : this.streetSuggestionsList()?.nativeElement;
+    const index = field === 'city' ? this.activeCityIndex() : this.activeStreetIndex();
+
+    if (!list || index < 0) return;
+
+    const item = list.children.item(index) as HTMLElement | null;
+
+    item?.scrollIntoView({
+      behavior: 'instant',
+      block: 'nearest',
+    });
+  }
+
+  private handleTabKey(
+    event: KeyboardEvent,
+    isCity: boolean,
+    open: WritableSignal<boolean>,
+    activeIndexSignal: WritableSignal<number>,
+    suggestions: string[],
+  ): void {
+    if (!event.shiftKey && open() && activeIndexSignal() >= 0) {
+      const selected = suggestions[activeIndexSignal()];
+      if (selected !== undefined) {
+        if (isCity) {
+          this.selectCity(selected);
+        } else {
+          this.selectStreet(selected);
+        }
+      }
+    }
+    open.set(false);
+    activeIndexSignal.set(-1);
   }
 }

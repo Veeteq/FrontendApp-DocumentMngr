@@ -32,6 +32,10 @@ export class ConfigService {
     return this.requireConfig().api.addressbookUrl;
   }
 
+  get postalCodesApiUrl(): string {
+    return this.requireConfig().api.postalcodesUrl;
+  }
+
   private requireConfig(): AppConfig {
     if (!this.config) {
       throw new Error('Application configuration has not been initialized');
@@ -50,6 +54,10 @@ export class ConfigService {
 
     if (!config.api?.addressbookUrl) {
       throw new Error('Missing configuration property: api.addressbookUrl');
+    }
+
+    if (!config.api?.postalcodesUrl) {
+      throw new Error('Missing configuration property: api.postalcodesUrl');
     }
   }
 

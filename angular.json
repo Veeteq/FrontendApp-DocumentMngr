@@ -92,7 +92,7 @@
             },
             "no-auth": {
               "buildTarget": "home-finance:build:no-auth",
-              "proxyConfig": "proxy.conf.json"
+              "proxyConfig": "proxy.local.conf.json"
             }
           },
           "defaultConfiguration": "development"

@@ -1,18 +1,24 @@
 {
   "/api/auth": {
-    "target": "http://192.168.56.104:8082",
+    "target": "http://localhost:8282",
     "secure": false,
     "changeOrigin": true,
     "logLevel": "debug"
   },
   "/api/v1": {
-    "target": "http://192.168.56.104:8081",
+    "target": "http://localhost:8181",
     "secure": false,
     "changeOrigin": true,
     "logLevel": "debug"
   },
   "/api/addressbook": {
-    "target": "http://192.168.56.104:8083",
+    "target": "http://localhost:8383",
+    "secure": false,
+    "changeOrigin": true,
+    "logLevel": "debug"
+  },
+  "/api/postal-codes": {
+    "target": "http://localhost:8383",
     "secure": false,
     "changeOrigin": true,
     "logLevel": "debug"
