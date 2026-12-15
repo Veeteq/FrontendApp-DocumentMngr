@@ -29,11 +29,11 @@ export function mapContactDraftToRequest(draft: ContactDraft): CreateContactRequ
 }
 
 function mapAddress(draft: ContactDraft): AddressRequest | undefined {
-  const { country, postcode, city, street } = draft.address;
+  const { country, postalCode, city, street } = draft.address;
 
   const address = {
     country: country.trim(),
-    postcode: postcode.trim(),
+    postcode: postalCode.trim(),
     city: city.trim(),
     street: street.trim()
   };

@@ -14,7 +14,7 @@ describe('App', () => {
           useValue: {
             authApiUrl: '/api/auth',
             documentApiUrl: '/api/v1',
-            addressbookApiUrl: '/api/addressbook',
+            addressbookApiUrl: '/api',
           },
         },
       ],

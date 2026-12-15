@@ -2,7 +2,7 @@ import { AddressBookType } from './addressbook-type.model';
 
 export interface AddressDraft {
   country: string;
-  postcode: string;
+  postalCode: string;
   city: string;
   street: string;
 }
@@ -42,7 +42,7 @@ export function createContactDraft(type: AddressBookType = 'COMPANY'): ContactDr
 
     address: {
       country: '',
-      postcode: '',
+      postalCode: '',
       city: '',
       street: ''
     }
